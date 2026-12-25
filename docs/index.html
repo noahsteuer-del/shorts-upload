@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Barbook</title>
-<meta name="claude:search" content="Eine App zum Schreiben von Rap-Texten direkt auf einem Beat. Man lädt einen Beat hoch, zieht die Wellenform mit dem Daumen an die gewünschte Stelle, setzt Zeitmarken an Textzeilen und wiederholt Abschnitte als Loop. Songs liegen in einer Übersicht mit Ordnern, Status, Favoriten und Suche. Dunkles Weinrot mit Orangerot. Auch: Lyrics-Editor, Songtext-Notizbuch, rap lyrics writing pad.">
+<meta name="claude:search" content="Eine App zum Schreiben von Rap-Texten direkt auf einem Beat. Ein Reim-Finder zeigt deutsche und englische Reime nach Klang. Man lädt einen Beat hoch, zieht die Wellenform mit dem Daumen an die gewünschte Stelle, setzt Zeitmarken an Textzeilen und wiederholt Abschnitte als Loop. Songs liegen in einer Übersicht mit Ordnern, Status, Favoriten und Suche. Dunkles Weinrot mit Orangerot. Auch: Lyrics-Editor, Songtext-Notizbuch, rap lyrics writing pad.">
 <meta name="description" content="Rap-Texte direkt auf dem Beat schreiben: Zeitmarken, Loop und alle Songs geordnet.">
 <meta name="robots" content="noindex,nofollow">
 <meta name="theme-color" content="#3b111d">
@@ -97,6 +97,19 @@ h1{font-size:26px;line-height:1.1;font-weight:800;font-stretch:115%;margin:0}
 .line textarea{display:block;width:100%;resize:none;background:none;padding:9px 8px 9px 2px;font-size:18px;line-height:26px;min-height:44px;height:44px;overflow:hidden;border-radius:6px;outline:0}
 .line .del{grid-column:2;justify-self:start;padding:0 10px 0 2px}
 .end{height:60vh}
+.duo{display:flex;gap:8px;flex-wrap:wrap}
+#song .head{grid-template-columns:44px minmax(0,1fr) auto 44px}
+.head #rb{padding:0 12px;background:var(--field)}.head #rb[aria-pressed=true]{background:var(--soft);color:var(--on)}
+#rhyme{flex:1;min-height:0;display:flex;flex-direction:column}
+#rhyme form{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:8px;padding-top:12px}
+#rhyme .x{width:44px;padding:0}#rhyme .x svg{margin:auto}
+.chips{display:flex;gap:8px;padding-top:8px;overflow-x:auto;scrollbar-width:none}.chips>*{flex:none}
+.chips button{padding:0 12px}.chips button[aria-pressed=true]{background:var(--soft);color:var(--on)}
+#rf{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px;padding-top:8px}
+#rmsg{margin:12px 0 0;color:var(--soft);font-size:15px}
+#rout{display:flex;flex-wrap:wrap;gap:8px;padding:12px 0 40px}
+#rout button{font-size:18px;overflow-wrap:anywhere}
+#rout small{font-size:13px;font-weight:500;color:var(--soft);margin-left:6px}
 dialog{background:var(--top);color:var(--ink);border:0;border-radius:16px;padding:20px;width:min(360px,calc(100vw - 32px));margin:12vh auto auto}
 dialog::backdrop{background:#14040acc}
 dialog label{display:block;font-weight:700;margin-bottom:10px}
@@ -109,7 +122,7 @@ dialog .row{justify-content:flex-end;margin-top:14px}
 <main id="home" class="view"><div class="scrolls">
   <button id="last" type="button" hidden></button>
   <div class="wrap">
-    <div class="bar"><h1>Meine Songs</h1><button id="new" class="hot" type="button">Neuer Song</button></div>
+    <div class="bar"><h1>Meine Songs</h1><div class="duo"><button id="rhome" type="button">Reime</button><button id="new" class="hot" type="button">Neuer Song</button></div></div>
     <div id="filters" class="filters" hidden>
       <input id="q" type="search" placeholder="Titel oder Textzeile suchen" aria-label="Suchen">
       <select id="fstatus" aria-label="Status filtern"></select>
@@ -131,6 +144,7 @@ dialog .row{justify-content:flex-end;margin-top:14px}
     <div class="head">
       <button id="back" type="button" aria-label="Zurück zur Übersicht"><svg width="22" height="22" viewBox="0 0 24 24"><path d="M15.5 4 7.5 12l8 8 1.8-1.8L11.100 12l6.200-6.200z"/></svg></button>
       <input id="title" placeholder="Titel" aria-label="Titel" autocomplete="off">
+      <button id="rb" type="button" aria-pressed="false">Reime</button>
       <select id="menu" aria-label="Song-Menü"></select>
     </div></div>
     <div id="deck" hidden>
@@ -165,12 +179,23 @@ dialog .row{justify-content:flex-end;margin-top:14px}
   </div></div>
 </main>
 
+<section id="rhyme" aria-label="Reim-Finder" hidden>
+  <div class="wrap">
+    <form id="rform"><input id="rq" type="search" enterkeyhint="search" autocapitalize="off" autocomplete="off" autocorrect="off" spellcheck="false" placeholder="Was reimt sich auf …" aria-label="Wort, auf das sich etwas reimen soll"><button class="hot">Suchen</button><button id="rx" class="x bare" type="button" aria-label="Reim-Finder schließen"><svg width="20" height="20" viewBox="0 0 24 24"><path d="M5.400 4 4 5.400 10.600 12 4 18.600 5.400 20l6.600-6.600 6.600 6.600 1.400-1.400L13.400 12 20 5.400 18.600 4 12 10.600z"/></svg></button></form>
+    <div id="rf"><select id="rl" aria-label="Sprache"></select><select id="rs" aria-label="Silben"></select></div>
+    <div class="chips" id="rtabs"></div>
+    <p id="rmsg" role="status"></p>
+  </div>
+  <div class="scrolls"><div class="wrap"><div id="rout"></div></div></div>
+</section>
+
 <input id="file" type="file" accept="audio/*,.mp3,.wav,.m4a,.aac" hidden>
 <input id="bfile" type="file" accept=".json,application/json" hidden>
 <audio id="au" preload="auto" playsinline></audio>
 <dialog id="dlg"><form method="dialog"><label for="dval" id="dlab"></label><input id="dval" autocomplete="off"><div class="row"><button type="button" id="dno" class="bare">Abbrechen</button><button class="hot" value="ok">Speichern</button></div></form></dialog>
 <div id="toast" role="status" hidden><span></span><button type="button">Rückgängig</button></div>
 
+<script src="reime.js"></script>
 <script>
 {
 const $=i=>document.getElementById(i), au=$('au');
@@ -266,7 +291,7 @@ function go(id){if(location.hash==='#'+id)route();else location.hash=id}
 function route(){
   const s=songs[location.hash.slice(1)]; 
   if(s&&s===cur)return;
-  stopBeat(); if(cur)push(cur.id);
+  closeRhyme(); stopBeat(); if(cur)push(cur.id);
   cur=s||null; $('home').hidden=!!s; $('song').hidden=!s;
   if(s){act=null;drawSong();$('edit').scrollTop=0;loadBeat()}else drawHome();
 }
@@ -472,6 +497,58 @@ addEventListener('resize',()=>rows.forEach(r=>grow(r.a)));
 document.fonts?.ready.then(()=>rows.forEach(r=>grow(r.a)));
 const flush=()=>{for(const s of Object.values(songs))if(s.dirty){local(s);push(s.id)}};
 addEventListener('pagehide',flush);document.addEventListener('visibilitychange',()=>document.hidden&&flush());
+
+/* ---------- Reim-Finder ---------- */
+let ziel=null, res=null, tab='rein', aussprache=0, mehrN=60, rlauf=0;
+const TABS={rein:'Reine Reime',mehr:'Mehrsilbig',un:'Unrein'};
+opts($('rl'),[['','Deutsch + Englisch'],['d','Nur Deutsch'],['e','Nur Englisch']],''); opts($('rs'),[['0','Alle Silben'],['1','1 Silbe'],['2','2 Silben'],['3','3 Silben'],['4','Ab 4 Silben']],'0');
+const WORT=/[\p{L}\p{N}’'-]/u, letztes=t=>t.match(/[\p{L}\p{N}’'-]+(?=[^\p{L}\p{N}]*$)/u)?.[0]||'';
+function openRhyme(inSong){
+  let q=''; ziel=null;
+  if(inSong){
+    const all=cur.parts.flatMap(p=>p.lines), l=act&&rows.has(act)?act:all.at(-1);
+    if(l){
+      const a=rows.get(l).a, aktiv=document.activeElement===a, s=aktiv?a.selectionStart:l.x.length, e=aktiv?a.selectionEnd:l.x.length;
+      const mark=l.x.slice(s,e).trim(); ziel={l,s,e};
+      if(mark)q=mark; else{let k=s;while(k<l.x.length&&WORT.test(l.x[k]))k++;q=letztes(l.x.slice(0,k));if(mark===''&&k!==s)ziel.s=ziel.e=k}
+      if(!q)for(let i=all.indexOf(l)-1;i>=0&&!q;i--)q=letztes(all[i].x);   // leere Zeile: auf die Zeile davor reimen
+    }
+    $('song').append($('rhyme')); $('edit').hidden=true; $('rb').setAttribute('aria-pressed',true); document.activeElement?.blur();
+  }else{$('home').append($('rhyme'));$('home').firstElementChild.hidden=true}
+  $('rhyme').hidden=false; if(q||!inSong){if(q)$('rq').value=q}
+  if($('rq').value.trim())find(true); else{leer();$('rmsg').textContent='Gib ein Wort ein. Gesucht wird nach Klang, auf Deutsch und Englisch.';$('rq').focus()}
+  Reime.lade().catch(()=>{});
+}
+function closeRhyme(){if($('rhyme').hidden)return;$('rhyme').hidden=true;$('edit').hidden=false;$('home').firstElementChild.hidden=false;$('rb').setAttribute('aria-pressed',false);rows.forEach(r=>grow(r.a))}
+const leer=()=>{res=null;$('rtabs').replaceChildren();$('rout').replaceChildren()};
+async function find(neu){
+  const lauf=++rlauf, worte=$('rq').value.trim().split(/[\s-]+(?=\p{L})/u).filter(Boolean); if(!worte.length)return;
+  if(neu)aussprache=0; mehrN=60; leer(); $('rmsg').textContent='Sucht …';
+  try{await Reime.lade()}catch{if(lauf===rlauf)$('rmsg').textContent='Die Wortliste konnte nicht geladen werden. Prüf dein Internet und such noch einmal.';return}
+  if(lauf!==rlauf)return;
+  const wort=worte.at(-1), a=Reime.sprich(wort).slice(0,2), x=a[aussprache];
+  if(!x){$('rmsg').textContent='Zu „'+wort+'“ kenne ich keinen Klang. Versuch ein ähnlich klingendes Wort.';return}
+  res=Reime.suche(x,worte.slice(0,-1),$('rl').value,+$('rs').value); if(neu||!res[tab].length)tab=Object.keys(TABS).find(k=>res[k].length)||'rein';
+  $('rtabs').replaceChildren(...Object.entries(TABS).filter(([k])=>res[k].length).map(([k,t])=>{const b=el('button',{type:'button',textContent:t+' '+res[k].length});b.dataset.k=k;b.onclick=()=>{tab=k;mehrN=60;list()};return b}));
+  $('rmsg').replaceChildren(x.rat?'„'+wort+'“ steht nicht in der Liste, gesucht wird nach dem Klang von „'+x.rat+'“.':!Object.values(res).some(v=>v.length)?'Dazu gibt es hier keinen Reim. Ändere Sprache oder Silben.':ziel?'Tipp auf ein Wort, um es in deine Zeile einzusetzen.':'Tipp auf ein Wort, um es zu kopieren.');
+  if(a.length>1){const n=a[1-aussprache], b=el('button',{type:'button',textContent:n.s==='d'&&x.s!=='d'?'Deutsch aussprechen':n.s!=='d'&&x.s==='d'?'Englisch aussprechen':'Andere Aussprache'});b.onclick=()=>{aussprache=1-aussprache;find()};$('rtabs').append(b)}
+  list();
+}
+function list(){
+  for(const b of $('rtabs').children)if(b.dataset.k)b.setAttribute('aria-pressed',b.dataset.k===tab);
+  const w=res[tab]; $('rout').replaceChildren(...w.slice(0,mehrN).map(e=>{const b=el('button',{type:'button',textContent:e.w});if(e.s==='e')b.append(el('small',{textContent:'EN'}));b.onclick=()=>nimm(e.w);return b}));
+  if(w.length>mehrN){const b=el('button',{type:'button',className:'hot',textContent:'Mehr zeigen'});b.onclick=()=>{mehrN+=120;list()};$('rout').append(b)}
+  if(mehrN===60)$('rout').closest('.scrolls').scrollTop=0;
+}
+async function nimm(w){
+  if(!ziel||!rows.has(ziel.l)){try{await navigator.clipboard.writeText(w);toast('„'+w+'“ kopiert')}catch{toast('Kopieren wurde vom Browser abgelehnt')}return}
+  const {l,s,e}=ziel, r=rows.get(l), old=l.x, song=cur, ein=(s&&!/\s/.test(old[s-1])?' ':'')+w, nach=old.slice(e), neu=old.slice(0,s)+ein+(nach&&WORT.test(nach[0])?' ':'')+nach;
+  l.x=r.a.value=neu; closeRhyme(); touch(song); grow(r.a); select(l); r.a.focus(); r.a.setSelectionRange(s+ein.length,s+ein.length);
+  toast('„'+w+'“ eingesetzt',()=>{if(l.x!==neu)return toast('Die Zeile wurde inzwischen geändert');l.x=old;touch(song);if(rows.has(l)){const q=rows.get(l);q.a.value=old;grow(q.a)}});
+}
+$('rb').addEventListener('pointerdown',e=>e.preventDefault());$('rb').addEventListener('mousedown',e=>e.preventDefault());
+$('rb').onclick=()=>$('rhyme').hidden?openRhyme(true):closeRhyme(); $('rhome').onclick=()=>openRhyme(false); $('rx').onclick=closeRhyme;
+$('rform').onsubmit=e=>{e.preventDefault();$('rq').blur();find(true)}; $('rl').onchange=$('rs').onchange=()=>find();
 
 /* ---------- Backup ---------- */
 let dl=null; const inClaude=!!window.claude?.use;

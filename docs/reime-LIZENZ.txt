@@ -1,0 +1,7 @@
+reime.txt ist aus diesen Quellen abgeleitet und steht unter der GNU GPL Version 3 (https://www.gnu.org/licenses/gpl-3.0.html):
+
+- Deutsche Wörter: igerman98 / wngerman und hunspell-de-de, Björn Jacke, GPL Version 2 oder 3
+- Englische Wörter: SCOWL / wamerican, Kevin Atkinson, freie Lizenz mit Namensnennung
+- Worthäufigkeit: wordfreq, Robyn Speer, Daten unter CC BY-SA 4.0, hier in gerundeten Stufen
+- Lautschrift: erzeugt mit eSpeak NG
+Eigene Ergänzungen: Anglizismen und Slang. Herstellung: tools/reime_bauen.py
