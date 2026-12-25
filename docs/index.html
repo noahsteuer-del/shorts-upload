@@ -5,8 +5,15 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Rap Schreibbuch</title>
 <meta name="claude:search" content="Eine App zum Schreiben von Rap-Texten direkt auf einem Beat. Man lädt einen Beat hoch, zieht die Wellenform mit dem Daumen an die gewünschte Stelle, setzt Zeitmarken an Textzeilen und wiederholt Abschnitte als Loop. Songs liegen in einer Übersicht mit Ordnern, Status, Favoriten und Suche. Dunkles Weinrot mit Orangerot. Auch: Lyrics-Editor, Songtext-Notizbuch, rap lyrics writing pad.">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@100..125,400..800&display=swap">
+<meta name="description" content="Rap-Texte direkt auf dem Beat schreiben: Zeitmarken, Loop und alle Songs geordnet.">
+<meta name="theme-color" content="#3b111d">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Schreibbuch">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-180.png">
 <style>
+@font-face{font-family:Archivo;src:url(archivo.woff2) format('woff2');font-weight:100 900;font-stretch:62% 125%;font-display:swap}
 :root{color-scheme:dark;--bg:#2a0b14;--top:#3b111d;--field:#4c1a28;--ink:#fff1ee;--soft:#e9b3b5;--hot:#ff5a36;--on:#2a0b14}
 *{box-sizing:border-box;min-width:0}
 [hidden]{display:none!important}
@@ -50,7 +57,8 @@ h1{font-size:26px;line-height:1.1;font-weight:800;font-stretch:115%;margin:0}
 #empty{padding:48px 0;max-width:34ch}
 #empty h2{font-size:34px;line-height:1.05;font-stretch:125%;font-weight:800;margin:0 0 12px}
 #empty p{margin:0 0 20px;color:var(--soft)}
-.state{color:var(--soft);font-size:14px;margin:20px 0;padding-bottom:24px}
+.state{color:var(--soft);font-size:14px;margin:20px 0}
+#backup{padding-bottom:40px}#backup p{color:var(--soft);font-size:14px;margin:12px 0}
 
 /* Song */
 #song header{background:var(--top)}
@@ -109,6 +117,11 @@ dialog .row{justify-content:flex-end;margin-top:14px}
     <ul id="list"></ul>
     <div id="empty" hidden><h2>Noch kein Song da</h2><p>Leg einen an, lade deinen Beat dazu und schreib die erste Zeile.</p></div>
     <p class="state" id="state" role="status">Songs werden geladen …</p>
+    <div id="backup" hidden>
+      <p id="hint" hidden>Leg die App zuerst auf den Homescreen (in Safari: Teilen, dann „Zum Home-Bildschirm“) und schreib dort. Safari kann Texte sonst löschen, wenn du die Seite länger nicht öffnest.</p>
+      <div class="row"><button id="save" type="button">Backup speichern</button><button id="load" type="button">Backup laden</button></div>
+      <p>Im Backup sind alle Texte und Zeitmarken, aber keine Beats.</p>
+    </div>
   </div></div>
 </main>
 
@@ -152,6 +165,7 @@ dialog .row{justify-content:flex-end;margin-top:14px}
 </main>
 
 <input id="file" type="file" accept="audio/*,.mp3,.wav,.m4a,.aac" hidden>
+<input id="bfile" type="file" accept=".json,application/json" hidden>
 <audio id="au" preload="auto" playsinline></audio>
 <dialog id="dlg"><form method="dialog"><label for="dval" id="dlab"></label><input id="dval" autocomplete="off"><div class="row"><button type="button" id="dno" class="bare">Abbrechen</button><button class="hot" value="ok">Speichern</button></div></form></dialog>
 <div id="toast" role="status" hidden><span></span><button type="button">Rückgängig</button></div>
@@ -458,7 +472,45 @@ document.fonts?.ready.then(()=>rows.forEach(r=>grow(r.a)));
 const flush=()=>{for(const s of Object.values(songs))if(s.dirty){local(s);push(s.id)}};
 addEventListener('pagehide',flush);document.addEventListener('visibilitychange',()=>document.hidden&&flush());
 
+/* ---------- Backup ---------- */
+let dl=null; const inClaude=!!window.claude?.use;
+const showBackup=()=>{$('backup').hidden=false;$('save').hidden=inClaude&&!dl};
+$('save').onclick=async()=>{
+  const all=Object.values(songs); if(!all.length)return toast('Es gibt noch keinen Song zum Sichern');
+  const n=new Date(),day=[n.getFullYear(),n.getMonth()+1,n.getDate()].map(x=>String(x).padStart(2,'0')).join('-'),filename='rap-schreibbuch-'+day+'.json',data=JSON.stringify({app:'rapbuch',version:1,songs:all.map(clean)});
+  try{
+    if(dl)await dl.save({filename,data});
+    else{
+      const f=new File([data],filename,{type:'application/json'});
+      if(matchMedia('(pointer:coarse)').matches&&navigator.canShare?.({files:[f]}))await navigator.share({files:[f]});
+      else{const u=URL.createObjectURL(f);el('a',{href:u,download:filename}).click();setTimeout(()=>URL.revokeObjectURL(u),10000)}
+    }
+  }catch(e){if(e?.name!=='AbortError'&&e?.code!=='declined'){console.warn(e);toast('Das Backup wurde nicht gespeichert')}}
+};
+$('load').onclick=()=>$('bfile').click();
+$('bfile').onchange=async()=>{
+  const f=$('bfile').files[0]; $('bfile').value=''; if(!f)return;
+  const str=(v,n=200)=>typeof v==='string'?v.slice(0,n):'', num=v=>Number.isFinite(v)&&v>=0?v:0;
+  try{
+    const j=JSON.parse(await f.text()); if(j?.app!=='rapbuch'||!Array.isArray(j.songs))throw new Error('fremde Datei');
+    let n=0,old=0;
+    for(const s of j.songs){
+      if(!/^[a-z0-9]{6,40}$/.test(s?.id)||!Array.isArray(s.parts))continue;
+      const have=songs[s.id]; if(have&&have.updated>=num(s.updated)){old++;continue}
+      const c={id:s.id,title:str(s.title),status:STATUS[s.status]?s.status:'idee',folder:str(s.folder),fav:!!s.fav,bpm:num(s.bpm),beat:str(s.beat),dur:num(s.dur),peaks:str(s.peaks,60000),created:num(s.created),edited:num(s.edited)||Date.now(),updated:num(s.updated),
+        parts:s.parts.map(p=>({type:TYPES.includes(p?.type)?p.type:'Part',lines:(Array.isArray(p?.lines)?p.lines:[]).map(l=>({x:str(l?.x,5000),t:Number.isFinite(l?.t)?l.t:null}))})).map(p=>p.lines.length?p:{...p,lines:[{x:'',t:null}]}),synced:!!have?.synced};
+      gone.delete(c.id); songs[c.id]=c; touch(c,false); n++;
+    }
+    drawHome(); toast(n?n+(n===1?' Song':' Songs')+' geladen':old?'Alle Songs aus dem Backup sind schon da':'Im Backup sind keine Songs');
+  }catch(e){console.warn(e);toast('Das ist kein Backup vom Rap Schreibbuch')}
+};
+
 /* ---------- Start ---------- */
+if(!inClaude){
+  showBackup();
+  $('hint').hidden=!(/iPhone|iPad/.test(navigator.userAgent)&&!navigator.standalone);
+  if(self===top&&'serviceWorker'in navigator)navigator.serviceWorker.register('sw.js').catch(e=>console.warn(e));
+}else window.claude.use('downloads').then(d=>{dl=d;showBackup()},showBackup);
 (async()=>{
   try{idb=await openDB();for(const s of await tx('songs','readonly',o=>o.getAll()))songs[s.id]??=s}catch(e){console.warn('Gerätespeicher',e)}
   if(Object.keys(songs).length)ready=true;

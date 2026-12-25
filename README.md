@@ -1,8 +1,9 @@
 # shorts-upload
 
-## rap-app
+## Rap Schreibbuch (`docs/`)
 
-Rap Schreibbuch: Rap-Texte auf einem Beat schreiben (eine HTML-Datei, kein Build).
+Rap-Texte auf einem Beat schreiben. Reines HTML ohne Build, wird über GitHub Pages aus `docs/` ausgeliefert.
+Texte und Beats bleiben im Browser des jeweiligen Geräts.
 
-Fertig: Editor, Player mit Daumen-Steuerung, Zeitmarken, Loop, Songübersicht.
-Geplant: Reim-Finder (Deutsch/Englisch), ähnliche Beats, Backup.
+Fertig: Editor, Player mit Daumen-Steuerung, Zeitmarken, Loop, Songübersicht, Backup, Offline-Betrieb.
+Geplant: Reim-Finder (Deutsch/Englisch), ähnliche Beats.
