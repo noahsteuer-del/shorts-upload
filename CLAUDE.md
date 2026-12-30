@@ -6,7 +6,7 @@ Grundregeln:
 - Sprich immer Deutsch mit mir
 - KEIN Text im Bild und KEINE Stimme
 - Fische haben ein Gesicht mit Gefühlen. Die Strichfigur hat kein Gesicht und zeigt Gefühle nur über den Körper.
-- Unter sounds/ liegen Songs nur zum Schneiden und für die Vorschau. Das fertige Video bleibt ohne Ton.
+- Die Songs unter sounds/ sind NUR zum Schneiden da (Beats und Drop finden). Sie kommen in KEIN Video, auch nicht in die Vorschau. Jedes Video wird ohne Ton exportiert, den Sound füge ich selbst auf YouTube hinzu.
 
 ## 1. Format
 - 1080x1920, 30 fps, MP4 (H.264), 15 bis 18 Sekunden
@@ -55,7 +55,7 @@ So gehst du vor:
 - Analysiere jede Datei (z. B. mit librosa): BPM, Beats, Drop, ruhige Stellen. Nichts raten. Fehlen die Dateien, sag es mir, bevor du anfängst.
 - Wähle pro Short den passenden Song und Ausschnitt, nicht immer denselben
 - Schnitte, Zooms und Treffer genau auf Beats, der größte Moment auf den Drop
-- Exportiere preview.mp4 mit Song zum Prüfen und das fertige Video ohne Ton
+- Exportiere das Video ohne Tonspur. Prüfe die Schnitte anhand der Beat-Zeiten, nicht über eine Version mit Musik.
 - Nenne mir Song, BPM und genaue Startsekunde, damit ich den Sound auf YouTube gleich anlegen kann
 
 ## 5. Short 1: Don't follow the crowd 💜
@@ -83,5 +83,5 @@ Nur der Held wächst, der Schwarm bleibt gleich groß.
 
 ## 7. Prüfen und abgeben
 - Rendere zuerst Einzelbilder aus jeder Szene und schau sie dir an. Verbessere, was steif, leer, unklar oder abgeschnitten aussieht. Erst dann das ganze Video.
-- Gib mir: Vorschau mit Song, fertiges Video ohne Ton in videos/, Titel (kurz, Englisch, 💜 am Ende, ohne Hashtags), Song mit BPM und Startsekunde
+- Gib mir: fertiges Video ohne Ton in videos/, Titel (kurz, Englisch, 💜 am Ende, ohne Hashtags), Song mit BPM und Startsekunde
 - Lade nichts auf YouTube hoch, bevor ich "hochladen" schreibe
